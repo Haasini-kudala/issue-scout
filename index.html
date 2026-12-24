@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a public GitHub issue or repository for active work before volunteering. See the pull requests, comments and assignees behind every result.">
+  <meta name="referrer" content="no-referrer">
+  <title>Issue Scout · GitHub issue finder</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="scout.js"></script>
+  <script defer src="github.js"></script>
+  <script defer src="sample.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.3Q12 12.3 12 14m0 2.7v.1"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.5 3h9Q18 3 18 4.5V21l-6-4-6 4Z"/></symbol>
+    <symbol id="repo" viewBox="0 0 24 24"><path d="M4 18V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0 0 4h13v-4M8 7h6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m5 12 4.5 5 9.5-10"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10m12 0V9q0-4-4-4h-3m3-3-3 3 3 3"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M4 17V6q0-2 2-2h12q2 0 2 2v9q0 2-2 2H9l-5 4ZM8 9h8m-8 4h5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-2-5l2 2m0-5v5h-5"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  </svg>
+  <header><nav class="wrap" aria-label="Main">
+    <a href="./" class="brand"><img width="34" height="34" alt="" src="mark.svg">Issue Scout</a>
+    <button id="guide"><svg><use href="#help"/></svg>How it works</button>
+    <button id="saved" aria-pressed="false"><svg><use href="#book"/></svg>Saved <b id="nsaved">0</b></button>
+  </nav></header>
+  <main>
+    <section class="hero"><div class="wrap">
+      <div class="art" aria-hidden="true"></div>
+      <div class="intro">
+        <h1>Find your next issue<span>.</span></h1>
+        <p>See who’s already working on a GitHub issue before you volunteer.</p>
+        <form id="scan">
+          <div class="input"><svg><use href="#repo"/></svg>
+            <input id="repoInput" aria-label="Public repository or GitHub issue URL" placeholder="owner/repo or GitHub issue URL" spellcheck="false" autocapitalize="off" autocomplete="off" required maxlength="300">
+          </div>
+          <button id="go" class="primary"><span>Scan</span><svg><use href="#arrow"/></svg></button>
+        </form>
+        <div class="examples" id="examples">Try <button data-example="vacanza/holidays">vacanza/holidays</button><span>·</span><button data-example="https://github.com/vacanza/holidays/issues/4771">Issue #4771</button></div>
+        <div role="status" id="progress"></div>
+      </div>
+    </div></section>
+    <section class="wrap workspace" aria-label="Scan results">
+      <div id="summary">
+        <h2 id="name"></h2>
+        <span id="mode"></span>
+        <button id="demo" hidden>View sample</button>
+      </div>
+      <p id="warning" hidden></p>
+      <div class="controls">
+        <div id="filters" role="group" aria-label="Filter by status"></div>
+        <label class="filter"><svg><use href="#lens"/></svg><input type="search" id="query" aria-label="Filter by issue, label or number" placeholder="Filter issues or labels"></label>
+      </div>
+      <div class="layout">
+        <div id="list" aria-label="Issues"></div>
+        <aside id="detail" tabindex="-1" aria-label="Issue details"></aside>
+      </div>
+      <div id="foot"></div>
+    </section>
+  </main>
+  <dialog id="how" aria-labelledby="howTitle">
+    <button class="icon" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button>
+    <h2 id="howTitle">How Issue Scout works</h2>
+    <p>Enter a public repository like <b>vacanza/holidays</b> for up to 12 recent issues, or paste one open GitHub issue URL. A live scan sends read-only requests directly to GitHub. The sample works offline.</p>
+    <div id="legend"></div>
+    <p>Each scan checks up to 200 recently updated open pull requests for explicit issue references, plus up to 100 recent comments per unassigned issue. It can miss work without a reference, implicit links, and claims outside GitHub or in other languages.</p>
+    <p>Read the project guidelines and ask a maintainer before you start. Saved items are snapshots in this browser. Nothing is posted or assigned on your behalf.</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript for the repository scanner and offline sample.</noscript>
+</body>
+</html>
